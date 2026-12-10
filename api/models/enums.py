@@ -65,3 +65,8 @@ class SubscriberStatus(str, Enum):
                     return status
 
         return cls.ACTIVE
+
+
+class EmailStatus(str, Enum):
+    PROCESSING = "Processing"
+    PUBLISHED = "Published"

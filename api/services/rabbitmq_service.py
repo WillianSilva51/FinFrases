@@ -66,12 +66,13 @@ class RabbitMQService:
         )
 
         welcome_queue = await channel.declare_queue(
-            name=self.WELCOME_QUEUE, durable=True
+            name=self.WELCOME_QUEUE,
+            durable=True,
+            arguments={"x-dead-letter-exchange": self.DLX_EXCHANGE},
         )
         await welcome_queue.bind(
             exchange=main_exchange,
             routing_key=self.WELCOME_ROUTING_KEY,
-            arguments={"x-dead-letter-exchange": self.DLX_EXCHANGE},
         )
 
     async def _declare_retry_queue(

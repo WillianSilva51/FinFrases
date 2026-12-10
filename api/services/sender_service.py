@@ -3,6 +3,7 @@ from datetime import UTC, datetime
 from loguru import logger
 
 from api.core.cache import RedisCache
+from api.models.enums import EmailStatus
 from api.schemas.email_event_schema import EmailEventSchema
 from api.services.rabbitmq_service import RabbitMQService
 
@@ -33,7 +34,7 @@ class SenderService:
             return
 
         await self.redis_cache.set(
-            key=idempotency_key, value="Processing", expire=300, nx=True
+            key=idempotency_key, value=EmailStatus.PROCESSING, expire=300, nx=True
         )
 
         try:
@@ -45,13 +46,17 @@ class SenderService:
 
             await self.redis_cache.set(
                 key=idempotency_key,
-                value="Published",
+                value=EmailStatus.PUBLISHED,
                 expire=86400,
             )
 
-            logger.info(f"Evento publicado com sucesso para {payload.recipient_email}")
+            logger.info(
+                f"Evento enfileirado com sucesso para {payload.recipient_email}"
+            )
         except Exception:
-            logger.exception(f"Erro ao publicar evento para {payload.recipient_email}")
+            logger.exception(
+                f"Erro ao enfileirar evento para {payload.recipient_email}"
+            )
             raise
 
     def _generate_idempotency_key(
