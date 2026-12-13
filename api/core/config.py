@@ -9,7 +9,8 @@ class Settings(BaseSettings):
     API_KEY: str
     REDIS_URI: str
     RABBITMQ_URI: str
-
+    EMAIL_FROM: str = "FinFrases <onboarding@resend.dev>"
+    RESEND_API_KEY: str
     model_config = SettingsConfigDict(
         env_file="api/.env", env_file_encoding="utf-8", extra="ignore"
     )

@@ -1,7 +1,22 @@
-from api.consumer.render.templates import render_email
+import asyncio
+
+from api.consumer.rabbitmq.queue_consumer import queue_consumer
+from api.core.enums import TopologyMQ
 
 
-def send_email(template_name: str, params: dict) -> str:
-    rendered_email = render_email(template_name, params)
+async def main():
+    try:
+        await queue_consumer.start()
 
-    return rendered_email
+        await queue_consumer.consume(TopologyMQ.WELCOME_QUEUE)
+
+        await queue_consumer.consume(TopologyMQ.DAILY_QUEUE)
+
+        await asyncio.Future()
+
+    finally:
+        await queue_consumer.stop()
+
+
+if __name__ == "__main__":
+    asyncio.run(main())

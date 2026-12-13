@@ -3,17 +3,39 @@ services:
     image: docker.io/williansilva51/fin-frases
     container_name: finfrases-api
     restart: always
+    stop_grace_period: 10s
     environment:
       - API_KEY=${API_KEY}
       - API_PREFIX=${API_PREFIX-/api}
       - REDIS_URI=${REDIS_URI}
       - MONGO_URI=${MONGO_URI}
-    #      - RABBITMQ_URI=${RABBITMQ_URI}
+      - RABBITMQ_URI=${RABBITMQ_URI}
+      - RESEND_API_KEY=${RESEND_API_KEY}
     expose:
       - "8000"
     networks:
       - finfrases-network
       - caddy-network
+
+  finfrases-email:
+    image: docker.io/williansilva51/fin-frases
+    container_name: finfrases-email
+    restart: always
+    stop_grace_period: 30s
+    environment:
+      - API_KEY=${API_KEY}
+      - API_PREFIX=${API_PREFIX-/api}
+      - REDIS_URI=${REDIS_URI}
+      - MONGO_URI=${MONGO_URI}
+      - RABBITMQ_URI=${RABBITMQ_URI}
+      - RESEND_API_KEY=${RESEND_API_KEY}
+      - EMAIL_FROM=${EMAIL_FROM}
+    depends_on:
+      finfrases-api:
+        condition: service_started
+    entrypoint: ["python", "-m", "api.consumer.main"]
+    networks:
+      - finfrases-network
 
 networks:
   finfrases-network:
