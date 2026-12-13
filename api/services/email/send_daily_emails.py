@@ -1,11 +1,10 @@
 from loguru import logger
 
-from api.models.enums import SubscriberStatus
+from api.core.enums import SubscriberStatus, TopologyMQ
 from api.repositories.subscriber_repository import SubscriberRepository
 from api.schemas.email_event_schema import DailyEmail
 from api.schemas.quote_schema import QuoteResponse
 from api.services.quote_service import QuoteService
-from api.services.rabbitmq_service import RabbitMQService
 from api.services.sender_service import SenderService
 
 
@@ -54,7 +53,7 @@ class SendDailyQuoteEmails:
                 )
 
                 await self.sender_service.send(
-                    routing_key=RabbitMQService.DAILY_ROUTING_KEY,
+                    routing_key=TopologyMQ.DAILY_ROUTING_KEY,
                     payload=payload,
                 )
 

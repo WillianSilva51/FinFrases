@@ -3,7 +3,7 @@ from datetime import UTC, datetime
 from loguru import logger
 
 from api.core.cache import RedisCache
-from api.models.enums import EmailStatus
+from api.core.enums import EmailStatus
 from api.schemas.email_event_schema import EmailEventSchema
 from api.services.rabbitmq_service import RabbitMQService
 

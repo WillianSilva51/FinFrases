@@ -1,6 +1,6 @@
+from api.core.enums import TopologyMQ
 from api.models.subscriber import Subscriber
 from api.schemas.email_event_schema import WelcomeEmail
-from api.services.rabbitmq_service import RabbitMQService
 from api.services.sender_service import SenderService
 
 
@@ -19,6 +19,6 @@ class SendWelcomeEmail:
         )
 
         await self.sender_service.send(
-            routing_key=RabbitMQService.WELCOME_ROUTING_KEY,
+            routing_key=TopologyMQ.WELCOME_ROUTING_KEY,
             payload=payload,
         )

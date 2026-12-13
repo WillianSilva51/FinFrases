@@ -4,12 +4,12 @@ from unittest.mock import AsyncMock, Mock
 
 import pytest
 
+from api.core.enums import SubscriberStatus
 from api.core.exceptions.custom_exceptions import (
     SubscriberAlreadyExistsException,
     SubscriberNotFoundException,
     UnsubscriberAlreadyUnsubscribedException,
 )
-from api.models.enums import SubscriberStatus
 from api.models.subscriber import Subscriber
 from api.repositories.subscriber_repository import SubscriberRepository
 from api.schemas.subscriber_schema import (

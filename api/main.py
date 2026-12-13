@@ -75,7 +75,7 @@ async def lifespan(app: FastAPI):
     finally:
         await close_db()
         await close_rabbitmq()
-        await email_scheduler.shutdown()
+        await email_scheduler.shutdown()  # type: ignore
 
 
 app = FastAPI(

@@ -53,6 +53,25 @@ class QuoteOrderBy(str, Enum):
         return cls.CREATED_AT
 
 
+class EventType(str, Enum):
+    WELCOME_EMAIL = "welcome_email"
+    DAILY_EMAIL = "daily_email"
+
+
+class TopologyMQ(str, Enum):
+    MAIN_EXCHANGE = "finfrases.email.exchange"
+    DLX_EXCHANGE = "finfrases.dlx.exchange"
+
+    WELCOME_QUEUE = "emails.welcome.queue"
+    DAILY_QUEUE = "emails.daily.queue"
+    RETRY_QUEUE = "emails.retry.queue"
+    DEAD_LETTER_QUEUE = "emails.dead_letter.queue"
+
+    WELCOME_ROUTING_KEY = "email.welcome"
+    DAILY_ROUTING_KEY = "email.daily"
+    DEAD_LETTER_ROUTING_KEY = "email.dead_letter"
+
+
 class SubscriberStatus(str, Enum):
     ACTIVE = "active"
     UNSUBSCRIBED = "unsubscribed"

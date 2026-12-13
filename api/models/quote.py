@@ -4,7 +4,7 @@ from beanie import Document
 from pydantic import Field
 from pymongo import IndexModel
 
-from .enums import CategoryQuote
+from api.core.enums import CategoryQuote
 
 
 class Quote(Document):
