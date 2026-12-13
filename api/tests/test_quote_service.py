@@ -9,11 +9,11 @@ from unittest.mock import AsyncMock
 import pytest
 from beanie import PydanticObjectId
 
+from api.core.enums import CategoryQuote
 from api.core.exceptions.custom_exceptions import (
     QuoteAlreadyExistsException,
     QuoteNotFoundException,
 )
-from api.models.enums import CategoryQuote
 from api.models.quote import Quote
 from api.repositories.quote_repository import QuoteRepository
 from api.schemas.quote_filters import QuoteFilters, QuoteSort

@@ -1,7 +1,8 @@
-from typing import Annotated
+from typing import Annotated, Literal
 
-from pydantic import BaseModel, EmailStr, Field
+from pydantic import BaseModel, EmailStr, Field, TypeAdapter
 
+from api.core.enums import EventType
 from api.schemas.quote_schema import QuoteResponse
 
 
@@ -36,10 +37,12 @@ class EmailEventSchema(BaseModel):
 
 
 class WelcomeEmail(EmailEventSchema):
-    pass
+    event_type: Literal[EventType.WELCOME_EMAIL] = EventType.WELCOME_EMAIL
 
 
 class DailyEmail(EmailEventSchema):
+    event_type: Literal[EventType.DAILY_EMAIL] = EventType.DAILY_EMAIL
+
     quote: Annotated[
         QuoteResponse,
         Field(
@@ -47,3 +50,15 @@ class DailyEmail(EmailEventSchema):
             description="A citação do dia a ser enviada no e-mail",
         ),
     ]
+
+
+email_event_adapter = TypeAdapter(
+    Annotated[
+        WelcomeEmail | DailyEmail,
+        Field(
+            discriminator="event_type",
+            title="Evento de e-mail",
+            description="O evento de e-mail a ser enviado",
+        ),
+    ]
+)
