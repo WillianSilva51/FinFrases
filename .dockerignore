@@ -8,6 +8,7 @@ __pycache__
 .github
 .env
 .env-example
+.env-example-prod
 LICENSE
 README.md
 SECURITY.md
