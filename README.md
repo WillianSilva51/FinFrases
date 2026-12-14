@@ -66,6 +66,9 @@ architecture-beta
     group messaging(server)[Messaging]
         service rabbitmq(disk)[RabbitMQ] in messaging
 
+    group consumers(cloud)[Consumers]
+        service email(cloud)[Email Consumer] in consumers
+
 
     user:T --> L:client
     user:R --> L:proxy
@@ -77,6 +80,8 @@ architecture-beta
     api:B --> T:mongodb
     api:R --> L:redis
     api:B --> T:rabbitmq
+    rabbitmq:L --> R:email
+    email:T --> B:user
 ```
 
 ---

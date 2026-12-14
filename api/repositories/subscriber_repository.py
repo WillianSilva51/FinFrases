@@ -1,6 +1,6 @@
 from datetime import UTC, datetime
 
-from api.models.enums import SubscriberStatus
+from api.core.enums import SubscriberStatus
 from api.models.subscriber import Subscriber
 from api.schemas.subscriber_schema import (
     CreateSubscriberRequest,

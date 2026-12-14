@@ -4,7 +4,7 @@ from typing import Annotated
 from beanie import SortDirection
 from fastapi import Query
 
-from api.models.enums import CategoryQuote, QuoteOrderBy, SortOrder
+from api.core.enums import CategoryQuote, QuoteOrderBy, SortOrder
 
 
 @dataclass

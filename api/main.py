@@ -1,5 +1,7 @@
 from contextlib import asynccontextmanager
+from zoneinfo import ZoneInfo
 
+from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from fastapi import FastAPI
 from fastapi.exceptions import HTTPException, RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
@@ -9,7 +11,7 @@ from slowapi.errors import RateLimitExceeded
 from slowapi.middleware import SlowAPIMiddleware
 
 from api.core.config import settings
-from api.core.database import init_db
+from api.core.database import close_db, init_db
 from api.core.exceptions.custom_exceptions import (
     DomainValidationException,
     ResourceAlreadyExistsException,
@@ -24,7 +26,11 @@ from api.core.handlers.exception_handlers import (
     resource_not_found_handler,
 )
 from api.core.limiter import limiter
+from api.core.rabbitmq import close_rabbitmq, init_rabbitmq
+from api.dependencies.email_dependencies import create_daily_quote_email
+from api.dependencies.rabbitmq_dependencies import declare_rabbitmq_topology
 from api.routers.main_router import main_router
+from api.scheduler.daily_email_scheduler import EmailScheduler
 
 tags_metadata = [
     {
@@ -49,9 +55,27 @@ PREFIX = settings.API_PREFIX
 
 
 @asynccontextmanager
-async def lifespan(_: FastAPI):
-    await init_db()
-    yield
+async def lifespan(app: FastAPI):
+    try:
+        await init_db()
+        await init_rabbitmq()
+        await declare_rabbitmq_topology()
+
+        email_scheduler = EmailScheduler(
+            AsyncIOScheduler(timezone=ZoneInfo("America/Sao_Paulo")),
+            create_daily_quote_email(),
+        )
+
+        await email_scheduler.start()
+
+        app.state.email_scheduler = email_scheduler
+
+        yield
+
+    finally:
+        await email_scheduler.shutdown()  # type: ignore
+        await close_db()
+        await close_rabbitmq()
 
 
 app = FastAPI(
@@ -60,9 +84,14 @@ app = FastAPI(
 API aberta e gratuita para frases de mentalidade financeira 💰
 
 ## Funcionalidades:
-- Frases sobre investimentos
-- Educação financeira
-- Mentalidade de riqueza
+- Obtenha frases de mentalidade financeira em português (PT-BR) para inspirar e motivar sua jornada financeira.
+- Envie e-mails diários com frases de mentalidade financeira para seus assinantes.
+- Gerencie assinantes, incluindo adição, remoção e verificação de status de assinatura.
+- Suporte para autenticação de chave de API para acesso seguro aos endpoints.
+
+## Observações:
+- A API é totalmente gratuita e aberta para uso.
+
 
 Totalmente em português (PT-BR).
 """,

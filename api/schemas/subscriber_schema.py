@@ -2,7 +2,7 @@ from typing import Annotated
 
 from pydantic import BaseModel, EmailStr, Field
 
-from api.models.enums import SubscriberStatus
+from api.core.enums import SubscriberStatus
 
 
 class CreateSubscriberRequest(BaseModel):

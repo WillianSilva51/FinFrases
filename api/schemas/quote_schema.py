@@ -4,7 +4,7 @@ from typing import Annotated
 from beanie import PydanticObjectId
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
-from api.models.enums import CategoryQuote
+from api.core.enums import CategoryQuote
 
 
 def strip_and_validate(v: str | None) -> str | None:

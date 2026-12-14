@@ -1,27 +1,36 @@
 from collections.abc import Callable
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from unittest.mock import AsyncMock, Mock
 
 import pytest
 
+from api.core.enums import SubscriberStatus
 from api.core.exceptions.custom_exceptions import (
     SubscriberAlreadyExistsException,
     SubscriberNotFoundException,
     UnsubscriberAlreadyUnsubscribedException,
 )
-from api.models.enums import SubscriberStatus
 from api.models.subscriber import Subscriber
 from api.repositories.subscriber_repository import SubscriberRepository
 from api.schemas.subscriber_schema import (
     CreateSubscriberRequest,
     UnsubscribeSubscriberRequest,
 )
+from api.services.email.send_welcome_email import SendWelcomeEmail
 from api.services.subscriber_service import SubscriberService
 
 
 @pytest.fixture
-def service() -> SubscriberService:
-    return SubscriberService()
+def service(
+    mock_repo: AsyncMock,
+    mock_send_welcome_email: AsyncMock,
+) -> SubscriberService:
+    return SubscriberService(mock_repo, mock_send_welcome_email)
+
+
+@pytest.fixture
+def mock_send_welcome_email() -> AsyncMock:
+    return AsyncMock(spec=SendWelcomeEmail)
 
 
 @pytest.fixture
@@ -55,6 +64,7 @@ class TestCreateSubscriber:
         self,
         service: SubscriberService,
         mock_repo: AsyncMock,
+        mock_send_welcome_email: AsyncMock,
         mock_token_generator: Mock,
         subscriber: Subscriber,
         valid_subscriber_request: CreateSubscriberRequest,
@@ -63,14 +73,17 @@ class TestCreateSubscriber:
 
         mock_repo.create_subscriber.return_value = subscriber
 
+        mock_send_welcome_email.execute.return_value = None
+
         response = await service.create_subscriber(
-            valid_subscriber_request, mock_token_generator, mock_repo
+            valid_subscriber_request, mock_token_generator
         )
 
         mock_repo.get_subscriber_by_email.assert_called_once_with(
             valid_subscriber_request.email
         )
         mock_repo.create_subscriber.assert_called_once_with(valid_subscriber_request)
+        mock_send_welcome_email.execute.assert_called_once_with(subscriber)
 
         assert response.email == subscriber.email
         assert response.status == subscriber.status
@@ -89,7 +102,8 @@ class TestCreateSubscriber:
 
         with pytest.raises(SubscriberAlreadyExistsException) as exc_info:
             await service.create_subscriber(
-                valid_subscriber_request, mock_token_generator, mock_repo
+                valid_subscriber_request,
+                mock_token_generator,
             )
 
         assert str(exc_info.value) == "Assinante com este e-mail já existe."
@@ -104,26 +118,35 @@ class TestCreateSubscriber:
     async def test_create_subscriber_reactivate(
         self,
         service: SubscriberService,
+        mock_send_welcome_email: AsyncMock,
         mock_repo: AsyncMock,
         mock_token_generator: Mock,
         subscriber: Subscriber,
         valid_subscriber_request: CreateSubscriberRequest,
     ):
         subscriber.status = SubscriberStatus.UNSUBSCRIBED
+        subscriber.created_at = datetime.now(UTC) - timedelta(days=2)
+
         mock_repo.get_subscriber_by_email.return_value = subscriber
 
         new_unsubscribe_token = "new_token_with_32_characters_length"
         mock_token_generator.return_value = new_unsubscribe_token
 
-        mock_repo.reactivate_subscriber.return_value = Subscriber.model_construct(
+        reactivated_subscriber = Subscriber.model_construct(
             name=subscriber.name,
             email=subscriber.email,
             status=SubscriberStatus.ACTIVE,
             unsubscribe_token=new_unsubscribe_token,
+            created_at=subscriber.created_at,
         )
 
+        mock_repo.reactivate_subscriber.return_value = reactivated_subscriber
+
+        mock_send_welcome_email.execute.return_value = None
+
         response = await service.create_subscriber(
-            valid_subscriber_request, mock_token_generator, mock_repo
+            valid_subscriber_request,
+            mock_token_generator,
         )
 
         mock_token_generator.assert_called_once_with(32)
@@ -133,12 +156,58 @@ class TestCreateSubscriber:
         mock_repo.reactivate_subscriber.assert_called_once_with(
             subscriber, new_unsubscribe_token
         )
+        mock_send_welcome_email.execute.assert_called_once_with(reactivated_subscriber)
         mock_repo.create_subscriber.assert_not_awaited()
 
         assert response.email == subscriber.email
         assert response.status == SubscriberStatus.ACTIVE
         assert response.unsubscribe_token == new_unsubscribe_token
         assert response.unsubscribed_at is None
+
+    @pytest.mark.asyncio
+    async def test_create_subscriber_reactivate_without_welcome_email(
+        self,
+        service: SubscriberService,
+        mock_send_welcome_email: AsyncMock,
+        mock_repo: AsyncMock,
+        mock_token_generator: Mock,
+        subscriber: Subscriber,
+        valid_subscriber_request: CreateSubscriberRequest,
+    ):
+        subscriber.status = SubscriberStatus.UNSUBSCRIBED
+        subscriber.created_at = datetime.now(UTC) - timedelta(hours=12)
+
+        mock_repo.get_subscriber_by_email.return_value = subscriber
+
+        new_unsubscribe_token = "new_token_with_32_characters_length"
+        mock_token_generator.return_value = new_unsubscribe_token
+
+        reactivated_subscriber = Subscriber.model_construct(
+            name=subscriber.name,
+            email=subscriber.email,
+            status=SubscriberStatus.ACTIVE,
+            unsubscribe_token=new_unsubscribe_token,
+            created_at=subscriber.created_at,
+        )
+
+        mock_repo.reactivate_subscriber.return_value = reactivated_subscriber
+
+        # Simulate that the welcome email is not sent
+        mock_send_welcome_email.execute.return_value = None
+
+        await service.create_subscriber(
+            valid_subscriber_request,
+            mock_token_generator,
+        )
+
+        mock_token_generator.assert_called_once_with(32)
+        mock_repo.get_subscriber_by_email.assert_called_once_with(
+            valid_subscriber_request.email
+        )
+        mock_repo.reactivate_subscriber.assert_called_once_with(
+            subscriber, new_unsubscribe_token
+        )
+        mock_send_welcome_email.execute.assert_not_called()
 
 
 class TestUnsubscribeSubscriber:
@@ -171,7 +240,6 @@ class TestUnsubscribeSubscriber:
 
         response = await service.unsubscribe_subscriber(
             unsubscriber,
-            mock_repo,
         )
 
         mock_repo.get_subscriber_by_unsubscribe_token.assert_called_once_with(
@@ -197,7 +265,6 @@ class TestUnsubscribeSubscriber:
         with pytest.raises(SubscriberNotFoundException) as exc_info:
             await service.unsubscribe_subscriber(
                 unsubscriber,
-                mock_repo,
             )
 
         assert (
@@ -226,7 +293,6 @@ class TestUnsubscribeSubscriber:
         with pytest.raises(UnsubscriberAlreadyUnsubscribedException) as exc_info:
             await service.unsubscribe_subscriber(
                 unsubscriber,
-                mock_repo,
             )
 
         assert (
@@ -264,7 +330,9 @@ class TestGetSubscribers:
         mock_repo.get_subscribers_by_status.return_value = list_subscribers
 
         response, total_count, pages = await service.get_subscribers(
-            status, skip, limit, mock_repo
+            status,
+            skip,
+            limit,
         )
 
         mock_repo.get_subscribers_by_status.assert_called_once_with(
@@ -294,7 +362,9 @@ class TestGetSubscribers:
         mock_repo.get_subscribers_by_status.return_value = ([], 0)
 
         response, total_count, pages = await service.get_subscribers(
-            status, skip, limit, mock_repo
+            status,
+            skip,
+            limit,
         )
 
         mock_repo.get_subscribers_by_status.assert_called_once_with(
@@ -319,7 +389,9 @@ class TestGetSubscribers:
         mock_repo.get_subscribers_by_status.return_value = list_subscribers
 
         response, total_count, pages = await service.get_subscribers(
-            status, skip, limit, mock_repo
+            status,
+            skip,
+            limit,
         )
 
         mock_repo.get_subscribers_by_status.assert_called_once_with(

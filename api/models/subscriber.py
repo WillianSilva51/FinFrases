@@ -5,7 +5,7 @@ from typing import Annotated
 from beanie import Document, Indexed
 from pydantic import EmailStr, Field
 
-from api.models.enums import SubscriberStatus
+from api.core.enums import SubscriberStatus
 
 
 class Subscriber(Document):

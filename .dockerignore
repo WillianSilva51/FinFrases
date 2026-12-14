@@ -7,7 +7,7 @@ __pycache__
 .gitignore
 .github
 .env
-.env-example
+.env.*
 LICENSE
 README.md
 SECURITY.md

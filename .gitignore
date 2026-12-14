@@ -152,6 +152,7 @@ activemq-data/
 
 # Environments
 .env
+.env.*
 .envrc
 .venv
 env/
@@ -159,6 +160,8 @@ venv/
 ENV/
 env.bak/
 venv.bak/
+!.env.example
+!env.example-prod
 
 # Spyder project settings
 .spyderproject
@@ -287,7 +290,6 @@ web_modules/
 
 # dotenv environment variable files
 .env
-.env.*
 !.env.example
 
 # parcel-bundler cache (https://parceljs.org/)
