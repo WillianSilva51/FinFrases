@@ -83,6 +83,8 @@ services:
       - REDIS_URI=${REDIS_URI:-redis://:${REDIS_PASSWORD:-defaultpassword}@${REDIS_HOST:-redis}:${REDIS_PORT:-6379}/${REDIS_DB:-0}}
       - MONGO_URI=${MONGO_URI:-mongodb://${MONGO_USER:-user}:${MONGO_PASSWORD:-password123}@mongodb:27017/finfrases?authSource=admin}
       - RABBITMQ_URI=${RABBITMQ_URI:-amqp://${RABBITMQ_USER:-user}:${RABBITMQ_PASSWORD:-password123}@rabbitmq:5672/}
+      - RESEND_API_KEY=${RESEND_API_KEY:-re_1234567890abcdef}
+      - EMAIL_FROM=${EMAIL_FROM:-FinFrases <onboarding@resend.dev>}
     expose:
       - "8000"
     depends_on:
