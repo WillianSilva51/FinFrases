@@ -1,27 +1,27 @@
 [project]
 name = "finfrases"
-version = "1.2.0"
+version = "1.2.2"
 description = "Uma API aberta e gratuita para frases de mentalidade financeira, investimentos e educação financeira, totalmente em português (PT-BR)."
 readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
-    "aio-pika>=10.2.3",
+    "aio-pika>=10.2.6",
     "apscheduler>=3.11.3",
     "beanie>=2.2.0",
-    "fastapi[standard]>=0.165.0",
+    "fastapi[standard]>=0.168.0",
     "loguru>=0.8.0",
-    "pymongo>=4.20.1",
+    "pymongo>=4.20.3",
     "python-dotenv>=1.2.4",
-    "redis[hiredis]>=8.1.0",
-    "scalar-fastapi>=1.10.1",
+    "redis[hiredis]>=8.2.0",
+    "scalar-fastapi>=1.14.0",
     "slowapi>=0.1.10",
-    "uvicorn[standard]>=0.54.0",
+    "uvicorn[standard]>=0.56.0",
 ]
 [project.optional-dependencies]
 dev = [
     "pytest>=9.2.0",
     "pytest-asyncio>=1.5.0",
-    "ruff>=0.17.6",
+    "ruff>=0.17.7",
 ]
 [tool.pytest.ini_options]
 asyncio_mode = "strict"
