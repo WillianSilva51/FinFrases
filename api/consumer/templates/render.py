@@ -13,19 +13,35 @@ _env = Environment(
     lstrip_blocks=True,
 )
 
-_template_names = {
-    EventType.WELCOME_EMAIL: "welcome.html",
-    EventType.DAILY_EMAIL: "daily.html",
+
+def _get_template(template_name: str) -> Template:
+    return _env.get_template(template_name)
+
+
+def _render_welcome_email(params: dict) -> str:
+    template = _get_template("welcome.html")
+
+    return template.render(**params)
+
+
+def _render_daily_email(params: dict) -> str:
+    template = _get_template("daily.html")
+
+    data = {
+        "unsubscribe_token": params["unsubscribe_token"],
+        "content": params["quote"]["content"],
+        "author": params["quote"]["author"],
+        "source": params["quote"]["source"],
+    }
+
+    return template.render(**data)
+
+
+_template_registry = {
+    EventType.WELCOME_EMAIL: _render_welcome_email,
+    EventType.DAILY_EMAIL: _render_daily_email,
 }
 
 
 def render_email(event_type: EventType, params: dict) -> str:
-    template = _get_template(_template_names[event_type])
-
-    rendered_email = template.render(**params)
-
-    return rendered_email
-
-
-def _get_template(template_name: str) -> Template:
-    return _env.get_template(template_name)
+    return _template_registry[event_type](params)
