@@ -84,9 +84,14 @@ app = FastAPI(
 API aberta e gratuita para frases de mentalidade financeira 💰
 
 ## Funcionalidades:
-- Frases sobre investimentos
-- Educação financeira
-- Mentalidade de riqueza
+- Obtenha frases de mentalidade financeira em português (PT-BR) para inspirar e motivar sua jornada financeira.
+- Envie e-mails diários com frases de mentalidade financeira para seus assinantes.
+- Gerencie assinantes, incluindo adição, remoção e verificação de status de assinatura.
+- Suporte para autenticação de chave de API para acesso seguro aos endpoints.
+
+## Observações:
+- A API é totalmente gratuita e aberta para uso.
+
 
 Totalmente em português (PT-BR).
 """,
