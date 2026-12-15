@@ -43,6 +43,8 @@ O **FinFrases** é uma aplicação web moderna, modular e responsiva voltada par
 - 🌓 **Suporte a Tema Escuro/Claro**: Alternância de tema integrada ao `localStorage` e detecção automática da preferência do sistema (`prefers-color-scheme`).
 - 📱 **Design Responsivo & Menu Mobile**: Menu hamburguer e layout otimizado para dispositivos móveis, tablets e desktops.
 - 🚫 **Página de Erro 404**: Tela estilizada para tratamento de navegação em rotas inválidas.
+- 📨 **Newsletter**: Modal para inscrição e página de desinscrição com validação de token e feedback visual.
+- Acessibilidade com o uso do VLibras (Libras) e atributos semânticos (`aria-*`, `data-page`).
 
 ---
 
@@ -108,6 +110,7 @@ O **FinFrases** é uma aplicação web moderna, modular e responsiva voltada par
 - [x] Implementar operações de criação, edição e exclusão de frases (CRUD) no painel de administração.
 - [x] Implementar modal para assinatura de newsletter e envio de e-mails via API (RabbitMQ).
 - [x] Desenvolver página de desinscrição da newsletter com validação de token e feedback visual.
+- [ ] Criar contador de tempo para a próxima frase do dia (atualização automática à meia-noite UTC).
 
 ---
 
