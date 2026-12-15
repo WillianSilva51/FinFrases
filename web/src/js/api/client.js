@@ -132,12 +132,19 @@ export async function createSubscriber(subscriber) {
 export async function unsubscribeSubscriber(unsubscribeToken) {
     const response = await fetch(`${URL_SUBSCRIBERS}unsubscribe`, {
         method: "POST",
-        body: JSON.stringify({ "unsubscribe_token": unsubscribeToken })
+        headers: {
+            "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ unsubscribe_token: unsubscribeToken }),
     });
 
     if (!response.ok) {
         throw new Error(`Falha ao cancelar assinatura. Status: ${response.status}`);
     }
 
-    return await request.json();
+    if (response.status === 204) {
+        return null;
+    }
+
+    return await response.json();
 }
