@@ -9,5 +9,6 @@ const API_URL = isLocal
     : "https://api.finfrases.developer.li/";
 
 const API_URL_QUOTES = "v1/quotes/";
+const API_URL_SUBSCRIBERS = "v1/subscribers/";
 
-export { API_URL, API_URL_QUOTES };
+export { API_URL, API_URL_QUOTES, API_URL_SUBSCRIBERS };

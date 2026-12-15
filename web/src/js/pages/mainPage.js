@@ -2,7 +2,7 @@ import { request } from "../api/client.js";
 import { escapeHtml } from '../utils/sanitizer.js';
 import { createTagElements } from "../components/tagsElements.js";
 import "../components/theme.js";
-import { openSubscribeModal } from "../components/subscribeModal.js";
+import { openSubscribeModal, handleSubscribeFormSubmission } from "../components/subscribeModal.js";
 
 const toggleQuote = document.getElementById("toggle-quote");
 const randomQuoteButton = document.getElementById("random-quote-button");
@@ -56,8 +56,9 @@ function setupEventListeners() {
         }
     });
 
-    subscribeNewsletterBtn.addEventListener("click", () => {
-        openSubscribeModal();
+    subscribeNewsletterBtn.addEventListener("click", async () => {
+        await openSubscribeModal();
+        handleSubscribeFormSubmission();
     });
 }
 

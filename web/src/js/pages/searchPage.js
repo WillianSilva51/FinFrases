@@ -2,7 +2,7 @@ import { toggleFilters } from "../components/filters.js";
 import { QuoteService } from "../api/quoteService.js";
 import { createPagination } from "../components/paginationContainer.js";
 import { createQuoteCard } from "../components/quoteCard.js";
-import { openSubscribeModal } from "../components/subscribeModal.js";
+import { openSubscribeModal, handleSubscribeFormSubmission } from "../components/subscribeModal.js";
 
 const statusMessage = document.getElementById("status-message");
 const statusText = document.getElementById("status-text");
@@ -37,8 +37,9 @@ function setupEventListeners() {
         await fetchAndDisplayQuotes();
     });
 
-    subscribeNewsletterBtn.addEventListener("click", () => {
-        openSubscribeModal();
+    subscribeNewsletterBtn.addEventListener("click", async () => {
+        await openSubscribeModal();
+        await handleSubscribeFormSubmission();
     });
 }
 

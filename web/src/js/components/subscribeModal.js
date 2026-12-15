@@ -1,3 +1,6 @@
+import { SubscriberService } from "../api/subscriberService.js";
+import { openStatusModal } from "./statusModal.js";
+
 export function createSubscribeModal() {
     const modal = document.createElement("dialog");
 
@@ -44,8 +47,41 @@ export function createSubscribeModal() {
     return modal;
 }
 
-export function openSubscribeModal() {
+export async function openSubscribeModal() {
     const modal = createSubscribeModal();
     document.body.appendChild(modal);
     modal.showModal();
+}
+
+export async function submitSubscriberForm(event) {
+    event.preventDefault();
+
+    const form = event.target;
+    const emailInput = form.querySelector("#email-subscriber");
+    const email = emailInput.value.trim();
+
+    if (!email) {
+        openStatusModal("Erro", "Por favor, insira um e-mail válido.");
+        return;
+    }
+
+    try {
+        await SubscriberService.createSubscriber({ "email": email });
+        openStatusModal("Sucesso", "Inscrição realizada com sucesso!");
+        const modal = document.querySelector("#subscribe-modal");
+        if (modal) {
+            modal.close();
+            modal.remove();
+        }
+    } catch (error) {
+        console.error("Erro ao criar o assinante:", error);
+        openStatusModal("Erro", "Ocorreu um erro ao tentar se inscrever. Por favor, tente novamente.");
+    }
+}
+
+export async function handleSubscribeFormSubmission() {
+    const form = document.getElementById("subscriber-form");
+    form.addEventListener("submit", async (event) => {
+        await submitSubscriberForm(event);
+    });
 }
