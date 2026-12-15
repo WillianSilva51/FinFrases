@@ -64,6 +64,8 @@ O **FinFrases** é uma aplicação web moderna, modular e responsiva voltada par
 ├── index.html                 # Página principal (Frase do Dia / Frase Aleatória)
 ├── search.html                # Página de pesquisa de frases e filtros
 ├── login.html                 # Página de login para a área administrativa
+├── admin.html                 # Página do painel administrativo
+├── unsubscribed.html          # Página de desinscrição da newsletter
 ├── css/
 │   ├── input.css              # Arquivo de entrada do Tailwind CSS (v4)
 │   └── output.css             # CSS compilado final
@@ -104,8 +106,8 @@ O **FinFrases** é uma aplicação web moderna, modular e responsiva voltada par
 - [x] Implementar sistema de login e validação da chave secreta via API (`X-API-KEY`).
 - [x] Desenvolver o painel administrativo (`admin.html`).
 - [x] Implementar operações de criação, edição e exclusão de frases (CRUD) no painel de administração.
-- [] Implementar modal para assinatura de newsletter e envio de e-mails via API (RabbitMQ).
-- [] Desenvolver página de desinscrição da newsletter com validação de token e feedback visual.
+- [x] Implementar modal para assinatura de newsletter e envio de e-mails via API (RabbitMQ).
+- [x] Desenvolver página de desinscrição da newsletter com validação de token e feedback visual.
 
 ---
 
@@ -145,7 +147,7 @@ npx @tailwindcss/cli -i ./css/input.css -o ./css/output.css --watch
 A aplicação se conecta dinamicamente ao ambiente correto com base no host de execução:
 
 - **Ambiente Local**: `/api/v1/quotes/` (redirecionado automaticamente quando rodado em `localhost`, `127.0.0.1` ou `[::1]`).
-- **Ambiente de Produção**: `https://api.finfrases.developer.li/v1/quotes/`
+- **Ambiente de Produção**: `https://api.finfrases.me/v1/quotes/`
 
 ### Principais Endpoints Consumidos
 
@@ -155,6 +157,8 @@ A aplicação se conecta dinamicamente ao ambiente correto com base no host de e
 | `GET` | `/v1/quotes/random` | Retorna uma frase aleatória. |
 | `GET` | `/v1/quotes/?search=...` | Busca frases com filtros (busca, tags, verificação, paginação e ordenação). |
 | `POST` | `/v1/quotes/` | Validação de chave de autenticação (envio de cabeçalho `X-API-KEY`). |
+| `POST` | `/v1/subscribers/` | Inscrição na newsletter (envio de e-mail). |
+| `DELETE` | `/v1/subscribers/unsubscribe/` | Desinscrição da newsletter (envio de token). |
 
 ---
 

@@ -6,7 +6,7 @@ const isLocal =
 // const API_URL = "https://localhost:443/api/v1/quotes/"; localmente no docker
 const API_URL = isLocal
     ? "/api/"
-    : "https://api.finfrases.developer.li/";
+    : "https://api.finfrases.me/";
 
 const API_URL_QUOTES = "v1/quotes/";
 const API_URL_SUBSCRIBERS = "v1/subscribers/";
