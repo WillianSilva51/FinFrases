@@ -1,0 +1,10 @@
+{
+    "$schema": "node_modules/wrangler/config-schema.json",
+    "name": "finfrases",
+    "compatibility_date": "2026-12-01",
+    "assets": {
+        "directory": "./src",
+        "not_found_handling": "404-page",
+        "html_handling": "auto-trailing-slash"
+    }
+}

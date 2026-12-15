@@ -1,8 +1,9 @@
-import { API_URL, API_URL_QUOTES } from "../config/constants.js";
+import { API_URL, API_URL_QUOTES, API_URL_SUBSCRIBERS } from "../config/constants.js";
 import { expirationMidnight } from "../utils/midnight.js";
 
 const validEndpoints = { "today": getTodayQuote, "random": getRandomQuote, "all": getAllQuotes };
-const URL = `${API_URL}${API_URL_QUOTES}`;
+const URL_QUOTES = `${API_URL}${API_URL_QUOTES}`;
+const URL_SUBSCRIBERS = `${API_URL}${API_URL_SUBSCRIBERS}`;
 
 export async function request(endpoint, options = {}) {
     if (!validEndpoints[endpoint]) {
@@ -14,7 +15,7 @@ export async function request(endpoint, options = {}) {
 
 async function getQuote(endpoint = "", options = {}) {
     try {
-        const urlRequest = `${URL}${endpoint ? `${endpoint}` : ''}?${new URLSearchParams(options).toString()}`;
+        const urlRequest = `${URL_QUOTES}${endpoint ? `${endpoint}` : ''}?${new URLSearchParams(options).toString()}`;
         const response = await fetch(urlRequest);
 
         if (!response.ok) {
@@ -62,7 +63,7 @@ async function getAllQuotes(options = {}) {
 }
 
 export async function createQuote(quote) {
-    const response = await fetch(URL, {
+    const response = await fetch(URL_QUOTES, {
         method: "POST",
         headers: {
             "Content-Type": "application/json",
@@ -79,7 +80,7 @@ export async function createQuote(quote) {
 }
 
 export async function updateQuote(id, updatedQuote) {
-    const response = await fetch(`${URL}${id}`, {
+    const response = await fetch(`${URL_QUOTES}${id}`, {
         method: "PUT",
         headers: {
             "Content-Type": "application/json",
@@ -97,7 +98,7 @@ export async function updateQuote(id, updatedQuote) {
 
 export async function deleteQuote(id) {
     try {
-        const response = await fetch(`${URL}${id}`, {
+        const response = await fetch(`${URL_QUOTES}${id}`, {
             method: "DELETE",
             headers: {
                 "X-API-KEY": sessionStorage.getItem("X-API-KEY") || "",
@@ -109,5 +110,31 @@ export async function deleteQuote(id) {
         }
     } catch (error) {
         console.error(error);
+    }
+}
+
+export async function createSubscriber(subscriber) {
+    const response = await fetch(URL_SUBSCRIBERS, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+        },
+        body: JSON.stringify(subscriber),
+    });
+
+    if (!response.ok) {
+        throw new Error(`Falha ao criar assinante. Status: ${response.status}`);
+    }
+
+    return await response.json();
+}
+
+export async function unsubscribeSubscriber(unsubscribeToken) {
+    const response = await fetch(`${URL_SUBSCRIBERS}unsubscribe/${unsubscribeToken}`, {
+        method: "DELETE",
+    });
+
+    if (!response.ok) {
+        throw new Error(`Falha ao cancelar assinatura. Status: ${response.status}`);
     }
 }

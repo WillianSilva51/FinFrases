@@ -27,3 +27,9 @@ export function createStatusModal(status, message) {
 
     return modal;
 }
+
+export function openStatusModal(status, message) {
+    const modal = createStatusModal(status, message);
+    document.body.appendChild(modal);
+    modal.showModal();
+}

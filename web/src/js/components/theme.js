@@ -4,6 +4,11 @@ const themeIcon = document.getElementById('theme-toggle-icon');
 const savedTheme = localStorage.getItem('theme');
 
 export function initTheme() {
+    if (!themeButton || !themeIcon) {
+        console.error("Theme toggle elements not found.");
+        return;
+    }
+
     function applyTheme(theme) {
         const htmlElement = document.documentElement;
 
