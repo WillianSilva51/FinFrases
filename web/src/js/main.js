@@ -7,6 +7,7 @@ const PAGE_ROUTES = {
     search: () => import('./pages/searchPage.js').then(async module => await module.init()),
     login: () => import('./pages/loginPage.js').then(async module => await module.init()),
     admin: () => import('./pages/adminPage.js').then(async module => await module.init()),
+    unsubscribe: () => import('./pages/unsubscribePage.js').then(module => module.init()),
 }
 
 class App {
