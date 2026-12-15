@@ -1,5 +1,6 @@
 import { initTheme } from './components/theme.js';
 import { toggleMenu } from './components/hamburger.js';
+import { initVLibras } from './components/vlibras.js';
 
 const PAGE_ROUTES = {
     main: () => import('./pages/mainPage.js').then(module => module.init()),
@@ -13,6 +14,7 @@ class App {
         App.setupGlobalListeners();
         App.initGlobalComponents();
         App.bootstrapPage();
+        initVLibras({ avatar: 'icaro', position: 'R' });
     }
 
     static setupGlobalListeners() {
