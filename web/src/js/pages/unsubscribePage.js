@@ -14,7 +14,7 @@ export function init() {
 
 function setupUnsubscribeToken() {
     const urlParams = new URLSearchParams(window.location.search);
-    const unsubscribeToken = urlParams.get("unsubscribe_token");
+    const unsubscribeToken = urlParams.get("token");
 
     if (unsubscribeToken) {
         unsubscribeTokenInput.value = unsubscribeToken;
