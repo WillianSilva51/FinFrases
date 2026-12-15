@@ -15,6 +15,11 @@ class App {
         App.setupGlobalListeners();
         App.initGlobalComponents();
         App.bootstrapPage();
+
+        if (document.body.dataset.page === "unsubscribe") {
+            return;
+        }
+
         initVLibras({ avatar: 'icaro', position: 'R' });
     }
 
