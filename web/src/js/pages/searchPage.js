@@ -2,6 +2,7 @@ import { toggleFilters } from "../components/filters.js";
 import { QuoteService } from "../api/quoteService.js";
 import { createPagination } from "../components/paginationContainer.js";
 import { createQuoteCard } from "../components/quoteCard.js";
+import { openSubscribeModal } from "../components/subscribeModal.js";
 
 const statusMessage = document.getElementById("status-message");
 const statusText = document.getElementById("status-text");
@@ -9,6 +10,7 @@ const searchForm = document.getElementById("search-form");
 const searchResults = document.getElementById("search-results");
 const loadingIcon = document.getElementById("loading-icon");
 const paginationContainer = document.getElementById("pagination-container");
+const subscribeNewsletterBtn = document.getElementById("subscribe-newsletter-btn");
 
 export async function init() {
     toggleFilters();
@@ -33,6 +35,10 @@ function setupEventListeners() {
         paginationContainer.innerHTML = "";
 
         await fetchAndDisplayQuotes();
+    });
+
+    subscribeNewsletterBtn.addEventListener("click", () => {
+        openSubscribeModal();
     });
 }
 
