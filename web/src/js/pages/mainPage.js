@@ -17,7 +17,7 @@ const subscribeNewsletterBtn = document.getElementById("subscribe-newsletter-btn
 const documentationLink = document.getElementById("documentation-link");
 
 const setDocumentationLink = () => {
-    documentationLink.href = `${API_URL}/docs`;
+    documentationLink.href = `${API_URL}docs`;
 };
 
 export function init() {
