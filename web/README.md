@@ -15,8 +15,9 @@ autoplay
 muted
 loop
 playsinline
-preload="metadata">
-  <source src="./assets/finfrases-demo.mp4" type="video/mp4">
+preload="metadata"
+poster="../assets/images/logo.png">
+  <source src="../assets/videos/finfrases-demo.mp4" type="video/mp4">
   Seu navegador não suporta o elemento de vídeo.
 </video>
 
