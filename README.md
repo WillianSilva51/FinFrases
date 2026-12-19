@@ -20,7 +20,7 @@ poster="./assets/images/logo.png">
   <source src="./assets/videos/finfrases-demo.mp4" type="video/mp4" alt="FinFrases Demo"/>
   <source src="./assets/videos/finfrases-demo.webm" type="video/webm" alt="FinFrases Demo"/>
   <img
-    src="../assets/images/finfrases-demo.gif"
+    src="./assets/images/finfrases-demo.gif"
     alt="Demonstração do FinFrases"
     width="100%"/>
 </video>
