@@ -17,8 +17,9 @@ loop
 playsinline
 preload="metadata"
 poster="../assets/images/logo.png">
-  <source src="../assets/videos/finfrases-demo.mp4" type="video/mp4">
-  Seu navegador não suporta o elemento de vídeo.
+  <source src="../assets/videos/finfrases-demo.mp4" type="video/mp4" alt="FinFrases Demo"/>
+  <source src="../assets/videos/finfrases-demo.webm" type="video/webm" alt="FinFrases Demo"/>
+  Seu navegador não suporta o elemento de vídeo. <\br>
 </video>
 
 O **FinFrases** é uma aplicação web moderna, modular e responsiva voltada para a exibição, busca e gerenciamento de frases motivacionais e educacionais sobre finanças, investimentos, empreendedorismo e mindset. O projeto consome a API REST do **FinFrases**, oferecendo suporte a cache local, filtros avançados, tema claro/escuro e área de autenticação administrativa

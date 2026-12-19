@@ -17,8 +17,9 @@ loop
 playsinline
 preload="metadata"
 poster="./assets/images/logo.png">
-  <source src="./assets/videos/finfrases-demo.mp4" type="video/mp4">
-  Seu navegador não suporta o elemento de vídeo.
+  <source src="./assets/videos/finfrases-demo.mp4" type="video/mp4" alt="FinFrases Demo"/>
+  <source src="./assets/videos/finfrases-demo.webm" type="video/webm" alt="FinFrases Demo"/>
+  Seu navegador não suporta o elemento de vídeo. <\br>
 </video>
 
 Uma plataforma aberta e gratuita de frases de mentalidade financeira, investimentos e educação, totalmente em português (PT-BR).
