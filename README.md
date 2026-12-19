@@ -8,7 +8,22 @@
 [![Docker](https://img.shields.io/badge/Docker-Enabled-2496ED?style=for-the-badge&logo=docker&logoColor=white)](https://www.docker.com/)
 [![License](https://img.shields.io/github/license/WillianSilva51/FinFrases?color=blue&style=for-the-badge)](https://github.com/WillianSilva51/FinFrases/blob/main/LICENSE)
 
-[![Logo](./assets/images/logo.png)](https://github.com/WillianSilva51/FinFrases)
+<video
+width="100%"
+controls
+autoplay
+muted
+loop
+playsinline
+preload="metadata"
+poster="./assets/images/logo.png">
+  <source src="./assets/videos/finfrases-demo.mp4" type="video/mp4" alt="FinFrases Demo"/>
+  <source src="./assets/videos/finfrases-demo.webm" type="video/webm" alt="FinFrases Demo"/>
+  <img
+    src="./assets/images/finfrases-demo.gif"
+    alt="Demonstração do FinFrases"
+    width="100%"/>
+</video>
 
 Uma plataforma aberta e gratuita de frases de mentalidade financeira, investimentos e educação, totalmente em português (PT-BR).
 
@@ -69,6 +84,9 @@ architecture-beta
     group consumers(cloud)[Consumers]
         service email(cloud)[Email Consumer] in consumers
 
+    group services(cloud)[Services]
+        service resend(cloud)[Resend API] in services
+
 
     user:T --> L:client
     user:R --> L:proxy
@@ -77,11 +95,12 @@ architecture-beta
 
     proxy:R --> L:api
 
-    api:B --> T:mongodb
-    api:R --> L:redis
+    api:B <--> T:mongodb
+    api:R <--> L:redis
     api:B --> T:rabbitmq
-    rabbitmq:L --> R:email
-    email:T --> B:user
+    rabbitmq:L <--> R:email
+    email:L <--> R:resend
+    resend:T --> B:user
 ```
 
 ---
