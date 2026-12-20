@@ -1,5 +1,6 @@
 import { SubscriberService } from "../api/subscriberService.js";
 import { openStatusModal } from "./statusModal.js";
+import { escapeHtml } from "../utils/sanitizer.js";
 
 export function createSubscribeModal() {
     const modal = document.createElement("dialog");
@@ -58,7 +59,7 @@ export async function submitSubscriberForm(event) {
 
     const form = event.target;
     const emailInput = form.querySelector("#email-subscriber");
-    const email = emailInput.value.trim();
+    const email = escapeHtml(emailInput.value.trim());
 
     if (!email) {
         openStatusModal("Erro", "Por favor, insira um e-mail válido.");

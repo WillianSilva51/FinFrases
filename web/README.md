@@ -8,6 +8,10 @@
 [![Google Fonts](https://img.shields.io/badge/Google_Fonts-4285F4?style=for-the-badge&logo=google&logoColor=white)](https://fonts.google.com/)
 [![Material Symbols](https://img.shields.io/badge/Material_Symbols-000000?style=for-the-badge&logo=material-design&logoColor=white)](https://fonts.google.com/icons)
 
+[![FinFrases](../assets/images/finfrases-demo.gif)](https://github.com/user-attachments/assets/8b47dc4c-3088-42eb-ac6b-c6a5f38344b1)
+
+---
+
 O **FinFrases** é uma aplicação web moderna, modular e responsiva voltada para a exibição, busca e gerenciamento de frases motivacionais e educacionais sobre finanças, investimentos, empreendedorismo e mindset. O projeto consome a API REST do **FinFrases**, oferecendo suporte a cache local, filtros avançados, tema claro/escuro e área de autenticação administrativa
 
 ## 📑 Sumário
@@ -67,7 +71,7 @@ O **FinFrases** é uma aplicação web moderna, modular e responsiva voltada par
 ├── search.html                # Página de pesquisa de frases e filtros
 ├── login.html                 # Página de login para a área administrativa
 ├── admin.html                 # Página do painel administrativo
-├── unsubscribed.html          # Página de desinscrição da newsletter
+├── unsubscribe.html          # Página de desinscrição da newsletter
 ├── css/
 │   ├── input.css              # Arquivo de entrada do Tailwind CSS (v4)
 │   └── output.css             # CSS compilado final

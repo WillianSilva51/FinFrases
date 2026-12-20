@@ -1,8 +1,9 @@
 {
   "devDependencies": {
-    "tailwindcss": "^4.3.2"
-  },
-  "dependencies": {
-    "@tailwindcss/cli": "^4.3.2"
+    "tailwindcss": "^4.3.5",
+    "@tailwindcss/cli": "^4.3.5"
+  },  
+  "scripts": {
+    "t-css": "npx @tailwindcss/cli -i ./src/css/input.css -o ./src/css/output.css --watch"
   }
 }
