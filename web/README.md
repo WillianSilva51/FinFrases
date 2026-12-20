@@ -8,22 +8,11 @@
 [![Google Fonts](https://img.shields.io/badge/Google_Fonts-4285F4?style=for-the-badge&logo=google&logoColor=white)](https://fonts.google.com/)
 [![Material Symbols](https://img.shields.io/badge/Material_Symbols-000000?style=for-the-badge&logo=material-design&logoColor=white)](https://fonts.google.com/icons)
 
-<video
-width="100%"
-controls
-autoplay
-muted
-loop
-playsinline
-preload="metadata"
-poster="../assets/images/logo.png">
-  <source src="../assets/videos/finfrases-demo.mp4" type="video/mp4" alt="FinFrases Demo"/>
-  <source src="../assets/videos/finfrases-demo.webm" type="video/webm" alt="FinFrases Demo"/>
-  <img
-    src="../assets/images/finfrases-demo.gif"
-    alt="Demonstração do FinFrases"
-    width="100%"/>
-</video>
+[![FinFrases](../assets/images/finfrases-demo.gif)](https://github.com/user-attachments/assets/8b47dc4c-3088-42eb-ac6b-c6a5f38344b1)
+
+[Assistir à demonstração completa em vídeo (HD / com áudio)](https://github.com/user-attachments/assets/8b47dc4c-3088-42eb-ac6b-c6a5f38344b1)
+
+---
 
 O **FinFrases** é uma aplicação web moderna, modular e responsiva voltada para a exibição, busca e gerenciamento de frases motivacionais e educacionais sobre finanças, investimentos, empreendedorismo e mindset. O projeto consome a API REST do **FinFrases**, oferecendo suporte a cache local, filtros avançados, tema claro/escuro e área de autenticação administrativa
 

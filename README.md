@@ -8,22 +8,11 @@
 [![Docker](https://img.shields.io/badge/Docker-Enabled-2496ED?style=for-the-badge&logo=docker&logoColor=white)](https://www.docker.com/)
 [![License](https://img.shields.io/github/license/WillianSilva51/FinFrases?color=blue&style=for-the-badge)](https://github.com/WillianSilva51/FinFrases/blob/main/LICENSE)
 
-<video
-width="100%"
-controls
-autoplay
-muted
-loop
-playsinline
-preload="metadata"
-poster="./assets/images/logo.png">
-  <source src="./assets/videos/finfrases-demo.mp4" type="video/mp4" alt="FinFrases Demo"/>
-  <source src="./assets/videos/finfrases-demo.webm" type="video/webm" alt="FinFrases Demo"/>
-  <img
-    src="./assets/images/finfrases-demo.gif"
-    alt="Demonstração do FinFrases"
-    width="100%"/>
-</video>
+[![FinFrases](./assets/images/finfrases-demo.gif)](https://github.com/user-attachments/assets/8b47dc4c-3088-42eb-ac6b-c6a5f38344b1)
+
+[Assistir à demonstração completa em vídeo (HD / com áudio)](https://github.com/user-attachments/assets/8b47dc4c-3088-42eb-ac6b-c6a5f38344b1)
+
+---
 
 Uma plataforma aberta e gratuita de frases de mentalidade financeira, investimentos e educação, totalmente em português (PT-BR).
 
