@@ -10,8 +10,6 @@
 
 [![FinFrases](../assets/images/finfrases-demo.gif)](https://github.com/user-attachments/assets/8b47dc4c-3088-42eb-ac6b-c6a5f38344b1)
 
-[Assistir à demonstração completa em vídeo (HD / com áudio)](https://github.com/user-attachments/assets/8b47dc4c-3088-42eb-ac6b-c6a5f38344b1)
-
 ---
 
 O **FinFrases** é uma aplicação web moderna, modular e responsiva voltada para a exibição, busca e gerenciamento de frases motivacionais e educacionais sobre finanças, investimentos, empreendedorismo e mindset. O projeto consome a API REST do **FinFrases**, oferecendo suporte a cache local, filtros avançados, tema claro/escuro e área de autenticação administrativa

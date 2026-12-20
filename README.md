@@ -10,8 +10,6 @@
 
 [![FinFrases](./assets/images/finfrases-demo.gif)](https://github.com/user-attachments/assets/8b47dc4c-3088-42eb-ac6b-c6a5f38344b1)
 
-[Assistir à demonstração completa em vídeo (HD / com áudio)](https://github.com/user-attachments/assets/8b47dc4c-3088-42eb-ac6b-c6a5f38344b1)
-
 ---
 
 Uma plataforma aberta e gratuita de frases de mentalidade financeira, investimentos e educação, totalmente em português (PT-BR).
