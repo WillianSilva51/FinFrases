@@ -21,6 +21,9 @@ class CategoryQuote(str, Enum):
 
         return cls.GERAL
 
+    @classmethod
+    def list(cls):
+        return [category.value for category in cls]
 
 class SortOrder(str, Enum):
     ASCENDING = "asc"
@@ -42,6 +45,10 @@ class QuoteOrderBy(str, Enum):
     TAGS = "tags"
     CREATED_AT = "created_at"
     UPDATED_AT = "updated_at"
+
+    @classmethod
+    def list(cls):
+        return [order_by.value for order_by in cls]
 
     @classmethod
     def _missing_(cls, value):
@@ -87,5 +94,6 @@ class SubscriberStatus(str, Enum):
 
 
 class EmailStatus(str, Enum):
+    WAITING = "Waiting"
     PROCESSING = "Processing"
     PUBLISHED = "Published"
