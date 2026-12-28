@@ -45,7 +45,7 @@ class RedisCache:
         """
         return await self.client.ping()
 
-    async def set(self, key: str, value, expire: int, nx: bool = False):
+    async def set(self, key: str, value, expire: int, keep_ttl: bool = False, nx: bool = False):
         """Armazena um valor no Redis com tempo de expiração.
 
         Args:
@@ -58,7 +58,7 @@ class RedisCache:
         """
         try:
             return await self.client.set(
-                name=key, value=value, ex=expire, get=True, nx=nx
+                name=key, value=value, ex=expire, get=True, nx=nx, keepttl=keep_ttl
             )
         except ConnectionError as e:
             logger.error(e)

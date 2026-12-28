@@ -34,7 +34,7 @@ class SenderService:
             return
 
         await self.redis_cache.set(
-            key=idempotency_key, value=EmailStatus.PROCESSING, expire=300, nx=True
+            key=idempotency_key, value={"status": EmailStatus.WAITING}, expire=300, nx=True
         )
 
         try:
@@ -46,8 +46,9 @@ class SenderService:
 
             await self.redis_cache.set(
                 key=idempotency_key,
-                value=EmailStatus.PUBLISHED,
+                value={"status": EmailStatus.PROCESSING},
                 expire=86400,
+                keep_ttl=True,
             )
 
             logger.info(

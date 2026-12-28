@@ -35,7 +35,7 @@ class QueueSender:
 
         headers = dict(message.headers) if message.headers else {}
         headers["x-error-reason"] = error_reason
-        headers["x-original-routing-key"] = message.routing_key or "unknow"
+        headers["x-original-routing-key"] = message.routing_key or "unknown"
         headers["x-failed-at"] = datetime.now(UTC).isoformat()
 
         dlq_message = Message(

@@ -1,5 +1,6 @@
 from collections.abc import Callable
 from json import JSONDecodeError, loads
+from uuid import uuid4
 
 from aio_pika.abc import AbstractIncomingMessage, AbstractRobustChannel
 from loguru import logger
@@ -12,7 +13,8 @@ from api.consumer.exceptions.custom_exceptions import (
 from api.consumer.rabbitmq.queue_sender import queue_sender
 from api.consumer.sender.email_sender import send_email_via_resend
 from api.consumer.templates.render import render_email
-from api.core.enums import EventType
+from api.core.cache import get_redis
+from api.core.enums import EmailStatus, EventType
 from api.schemas.email_event_schema import email_event_adapter
 
 _subjects = {
@@ -20,6 +22,7 @@ _subjects = {
     EventType.DAILY_EMAIL: "Sua dose diária de inspiração",
 }
 
+redis_client = get_redis()
 
 def build_handler_message(channel: AbstractRobustChannel) -> Callable:
     async def on_message(message: AbstractIncomingMessage) -> None:
@@ -45,16 +48,41 @@ def build_handler_message(channel: AbstractRobustChannel) -> Callable:
 
             logger.info(f"Enviando email para: {event.recipient_email}")
 
-            await send_email_via_resend(
+            idempotency_key = message.message_id
+
+            if not idempotency_key:
+                logger.warning(
+                    "Mensagem recebida sem message_id. Gerando um idempotency_key aleatório."
+                )
+                idempotency_key = str(uuid4())
+
+            message_status = await redis_client.get(idempotency_key)
+
+            if message_status and (message_status == EmailStatus.PUBLISHED or message_status.get("email_id")):
+                logger.warning(
+                    f"Mensagem {idempotency_key} já foi processada e publicada com sucesso. Pulando envio."
+                )
+                await message.ack()
+                return
+
+            email_id = await send_email_via_resend(
                 event,
                 email_html,
+                idempotency_key,
                 _subjects.get(
                     event.event_type, "FinFrases - Sua dose diária de inspiração"
                 ),
             )
             await message.ack()
 
-            logger.info(f"Email enviado com sucesso para: {event.recipient_email}")
+            await redis_client.set(
+                key=idempotency_key,
+                value={"status": EmailStatus.PUBLISHED, "email_id": email_id},
+                expire=86400,
+                keep_ttl=True,
+            )
+
+            logger.info(f"Email enviado com sucesso para: {event.recipient_email} (ID: {email_id})")
 
         except PermanentEmailError as exc:
             await queue_sender.send_to_dead_letter(

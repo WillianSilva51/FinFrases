@@ -11,13 +11,15 @@ from api.schemas.email_event_schema import EmailEventSchema
 async def send_email_via_resend(
     event: EmailEventSchema,
     email_html: str,
+    idempotency_key: str,
     subject: str = "FinFrases - Sua dose diária de inspiração",
-) -> None:
+) -> str:    
     try:
         async with AsyncClient(timeout=10.0) as client:
             response = await client.post(
                 url="https://api.resend.com/emails",
-                headers={"Authorization": f"Bearer {settings.RESEND_API_KEY}"},
+                headers={"Authorization": f"Bearer {settings.RESEND_API_KEY}",
+                        "idempotency_key" : idempotency_key},
                 json={
                     "from": settings.EMAIL_FROM,
                     "to": [event.recipient_email],
@@ -26,6 +28,8 @@ async def send_email_via_resend(
                 },
             )
             response.raise_for_status()
+
+            return response.json().get("id", "unknown_id")
 
     except HTTPStatusError as exc:
         status = exc.response.status_code
