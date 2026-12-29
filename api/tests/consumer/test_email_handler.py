@@ -87,10 +87,13 @@ async def test_send_email_success(mocks):
 
     mocks["redis"].set.assert_awaited_once_with(
         key="test-message-id",
-        value={
-            "status": EmailStatus.PUBLISHED,
-            "email_id": "email-123",
-        },
+        value=json.dumps(
+            {
+                "status": EmailStatus.PUBLISHED,
+                "email_id": "email-123",
+            },
+            default=str,
+        ),
         expire=86400,
         keep_ttl=True,
     )
@@ -137,10 +140,7 @@ async def test_validation_error_goes_to_dlq(mocks):
 
 @pytest.mark.asyncio
 async def test_message_already_processed(mocks):
-    mocks["redis"].get.return_value = {
-        "status": EmailStatus.PUBLISHED,
-        "email_id": "email-123",
-    }
+    mocks["redis"].get.return_value = '{"status": "Published", "email_id": "email-123"}'
 
     b_handler = handler.build_handler_message(
         mocks["channel"]
