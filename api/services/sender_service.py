@@ -1,4 +1,5 @@
 from datetime import UTC, datetime
+from json import dumps
 
 from loguru import logger
 
@@ -34,7 +35,7 @@ class SenderService:
             return
 
         await self.redis_cache.set(
-            key=idempotency_key, value={"status": EmailStatus.WAITING}, expire=300, nx=True
+            key=idempotency_key, value=dumps({"status": EmailStatus.WAITING}, default=str), expire=300, nx=True
         )
 
         try:
@@ -46,7 +47,7 @@ class SenderService:
 
             await self.redis_cache.set(
                 key=idempotency_key,
-                value={"status": EmailStatus.PROCESSING},
+                value=dumps({"status": EmailStatus.PROCESSING}, default=str),
                 expire=86400,
                 keep_ttl=True,
             )

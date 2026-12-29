@@ -1,5 +1,5 @@
 from collections.abc import Callable
-from json import JSONDecodeError, loads
+from json import JSONDecodeError, dumps, loads
 from uuid import uuid4
 
 from aio_pika.abc import AbstractIncomingMessage, AbstractRobustChannel
@@ -56,9 +56,11 @@ def build_handler_message(channel: AbstractRobustChannel) -> Callable:
                 )
                 idempotency_key = str(uuid4())
 
-            message_status = await redis_client.get(idempotency_key)
+            raw_status = await redis_client.get(idempotency_key)
 
-            if message_status and (message_status == EmailStatus.PUBLISHED or message_status.get("email_id")):
+            message_status = loads(raw_status) if raw_status else {}
+
+            if message_status.get("status") == EmailStatus.PUBLISHED and message_status.get("email_id"):
                 logger.warning(
                     f"Mensagem {idempotency_key} já foi processada e publicada com sucesso. Pulando envio."
                 )
@@ -77,7 +79,7 @@ def build_handler_message(channel: AbstractRobustChannel) -> Callable:
 
             await redis_client.set(
                 key=idempotency_key,
-                value={"status": EmailStatus.PUBLISHED, "email_id": email_id},
+                value=dumps({"status": EmailStatus.PUBLISHED, "email_id": email_id}),
                 expire=86400,
                 keep_ttl=True,
             )
