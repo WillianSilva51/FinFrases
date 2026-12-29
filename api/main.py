@@ -8,7 +8,6 @@ from fastapi.middleware.cors import CORSMiddleware
 from scalar_fastapi import get_scalar_api_reference
 from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
-from slowapi.middleware import SlowAPIMiddleware
 
 from api.core.config import settings
 from api.core.database import close_db, init_db
@@ -29,6 +28,7 @@ from api.core.limiter import limiter
 from api.core.rabbitmq import close_rabbitmq, init_rabbitmq
 from api.dependencies.email_dependencies import create_daily_quote_email
 from api.dependencies.rabbitmq_dependencies import declare_rabbitmq_topology
+from api.mcp_server.server import register_quote_features
 from api.routers.main_router import main_router
 from api.scheduler.daily_email_scheduler import EmailScheduler
 
@@ -114,8 +114,6 @@ Totalmente em português (PT-BR).
 )
 
 app.state.limiter = limiter
-app.add_middleware(SlowAPIMiddleware)
-
 
 @app.get(f"{PREFIX}/docs", include_in_schema=False)
 async def scalar_html():
@@ -142,3 +140,6 @@ app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)  # ty
 app.add_exception_handler(Exception, global_exception_handler)
 
 app.include_router(main_router)
+
+mcp = app.mcp(name="FinFrases MCP", description="Ferramentas para interação com a API FinFrases através do Protocolo de Contexto de Modelos (MCP)", website_url="https://github.com/WillianSilva51/FinFrases", version=settings.VERSION)
+register_quote_features(mcp)
