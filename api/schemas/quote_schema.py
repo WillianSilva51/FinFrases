@@ -18,11 +18,11 @@ def strip_and_validate(v: str | None) -> str | None:
 
 class CreateQuoteRequest(BaseModel):
     content: Annotated[
-        str, Field(min_length=10, max_length=500, description="O texto da citação")
+        str, Field(min_length=10, max_length=500, description="O texto da citação", examples=["Você nunca sabe que resultados virão da sua ação. Mas se você não fizer nada, não existirão resultados."])
     ]
 
     author: Annotated[
-        str, Field(min_length=3, max_length=100, description="O autor da citação")
+        str, Field(min_length=3, max_length=100, description="O autor da citação", examples=["Mahatma Gandhi"])
     ]
 
     tags: list[CategoryQuote] = Field(default_factory=lambda: [CategoryQuote.GERAL])
@@ -34,6 +34,7 @@ class CreateQuoteRequest(BaseModel):
             min_length=10,
             max_length=150,
             description="A fonte da citação",
+            examples=["Livro: Autobiografia de um Iogue"],
         ),
     ]
 
@@ -52,12 +53,13 @@ class UpdateQuoteRequest(BaseModel):
             min_length=10,
             max_length=500,
             description="O texto da citação",
+            examples=["Você nunca sabe que resultados virão da sua ação. Mas se você não fizer nada, não existirão resultados."],
         ),
     ] = None
 
     author: Annotated[
         str | None,
-        Field(min_length=3, max_length=100, description="O autor da citação"),
+        Field(min_length=3, max_length=100, description="O autor da citação", examples=["Mahatma Gandhi"]),
     ] = None
 
     tags: list[CategoryQuote] | None = Field(
@@ -66,7 +68,7 @@ class UpdateQuoteRequest(BaseModel):
 
     source: Annotated[
         str | None,
-        Field(min_length=10, max_length=150, description="A fonte da citação"),
+        Field(min_length=10, max_length=150, description="A fonte da citação", examples=["Livro: Autobiografia de um Iogue"]),
     ] = None
 
     verified: bool | None = Field(

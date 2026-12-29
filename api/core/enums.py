@@ -22,7 +22,7 @@ class CategoryQuote(str, Enum):
         return cls.GERAL
 
     @classmethod
-    def list(cls):
+    def list(cls) -> list[str]:
         return [category.value for category in cls]
 
 class SortOrder(str, Enum):
@@ -38,6 +38,10 @@ class SortOrder(str, Enum):
 
         return cls.ASCENDING
 
+    @classmethod
+    def list(cls) -> list[str]:
+        return [order.value for order in cls]
+
 
 class QuoteOrderBy(str, Enum):
     CONTENT = "content"
@@ -45,10 +49,6 @@ class QuoteOrderBy(str, Enum):
     TAGS = "tags"
     CREATED_AT = "created_at"
     UPDATED_AT = "updated_at"
-
-    @classmethod
-    def list(cls):
-        return [order_by.value for order_by in cls]
 
     @classmethod
     def _missing_(cls, value):
@@ -59,6 +59,9 @@ class QuoteOrderBy(str, Enum):
 
         return cls.CREATED_AT
 
+    @classmethod
+    def list(cls) -> list[str]:
+        return [order_by.value for order_by in cls]
 
 class EventType(str, Enum):
     WELCOME_EMAIL = "welcome_email"
