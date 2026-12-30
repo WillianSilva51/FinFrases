@@ -11,6 +11,7 @@ services:
       - MONGO_URI=${MONGO_URI}
       - RABBITMQ_URI=${RABBITMQ_URI}
       - RESEND_API_KEY=${RESEND_API_KEY}
+      - FASTAPI_PUBLIC_URL=${FASTAPI_PUBLIC_URL}
     expose:
       - "8000"
     networks:
