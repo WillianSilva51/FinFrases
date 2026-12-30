@@ -115,6 +115,7 @@ Totalmente em português (PT-BR).
 
 app.state.limiter = limiter
 
+
 @app.get(f"{PREFIX}/docs", include_in_schema=False)
 async def scalar_html():
     return get_scalar_api_reference(openapi_url=app.openapi_url, title=app.title)
@@ -141,5 +142,72 @@ app.add_exception_handler(Exception, global_exception_handler)
 
 app.include_router(main_router)
 
-mcp = app.mcp(name="FinFrases MCP", description="Ferramentas para interação com a API FinFrases através do Protocolo de Contexto de Modelos (MCP)", website_url="https://github.com/WillianSilva51/FinFrases", version=settings.VERSION)
+mcp = app.mcp(
+    name="FinFrases MCP",
+    version=settings.VERSION,
+    description=(
+        "Servidor MCP do FinFrases para consulta e exploração "
+        "de citações financeiras verificadas. Disponibiliza "
+        "ferramentas para pesquisa, filtros, ordenação, paginação, "
+        "consulta de citações aleatórias e frase do dia, além de "
+        "resources com informações de referência e prompts "
+        "para reflexão financeira."
+    ),
+    instructions="""
+    Você está conectado ao servidor FinFrases MCP.
+
+    SOBRE O SERVIDOR:
+    O FinFrases disponibiliza citações financeiras verificadas,
+    organizadas por autores, fontes e categorias.
+
+    FERRAMENTAS DISPONÍVEIS:
+
+    1. get_all_quotes:
+       Utilize para pesquisar citações financeiras.
+       Permite filtrar por autor, fonte, categorias e texto,
+       além de ordenar e paginar os resultados.
+
+    2. get_random_quote:
+       Utilize quando o usuário solicitar uma citação aleatória,
+       inspiração financeira ou uma frase para reflexão.
+
+    3. get_today_quote:
+       Utilize quando o usuário solicitar a frase financeira do dia.
+
+    RESOURCES DISPONÍVEIS:
+
+    - finfrases://quote/today:
+      Consulta a frase financeira do dia.
+
+    - finfrases://tags:
+      Lista as categorias disponíveis para filtrar citações.
+
+    - finfrases://quote/order_by:
+      Lista os campos disponíveis para ordenação.
+
+    - finfrases://sort/order:
+      Lista as direções de ordenação disponíveis.
+
+    ORIENTAÇÕES:
+
+    - Consulte os resources quando precisar conhecer opções
+      válidas de filtros ou ordenação.
+    - Utilize get_all_quotes para pesquisas específicas.
+    - Respeite os valores aceitos pelos parâmetros das ferramentas.
+    - Respeite os limites de paginação.
+    - Não invente citações, autores, fontes ou categorias.
+    - Apresente os dados retornados pelo servidor sem alterar
+      o conteúdo original das citações.
+    - Diferencie os dados retornados pelo servidor de análises
+      e interpretações próprias.
+    - Não afirme que uma citação é verificada sem que ela
+      tenha sido retornada pelo servidor.
+    """,
+    website_url="https://github.com/WillianSilva51/FinFrases",
+    strict_input_validation=True,
+    dereference_schemas=True,
+    mask_error_details=True,
+    on_duplicate="error",
+)
+
 register_quote_features(mcp)

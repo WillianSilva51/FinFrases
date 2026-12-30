@@ -17,17 +17,18 @@ from api.services.quote_service import QuoteService
 
 
 def _map_quotes_to_mcp(quotes: list[Quote]) -> list[MCPQuote]:
-        """Mapeia uma lista de citações para o modelo MCPQuote."""
-        return [MCPQuote.model_validate(quote.model_dump()) for quote in quotes]
+    """Mapeia uma lista de citações para o modelo MCPQuote."""
+    return [MCPQuote.model_validate(quote.model_dump()) for quote in quotes]
 
-def register_quote_features(mcp:  FastMCP):
+
+def register_quote_features(mcp: FastMCP):
     """Registra todas as tools, resources e prompts públicos do FinFrases."""
 
     @mcp.tool(name="list_categories", title="List Categories")
     def list_categories() -> list[str]:
         """
         Lista todas as categorias (tags) válidas para filtrar frases no FinFrases.
-        
+
         Use esta tool antes de chamar get_all_quotes caso
         queira filtrar por uma categoria específica.
 
@@ -66,51 +67,63 @@ def register_quote_features(mcp:  FastMCP):
         name="get_all_quotes",
         title="Get All Quotes",
     )
-
     async def get_all_quotes(
-        verified: bool | None = Field(
-            default=True,
-            description="Retornar apenas citações verificadas."
-        ),
-        author: str | None = Field(
-            default=None,
-            description="Autor da citação."
-        ),
-        source: str | None = Field(
-            default=None,
-            description="Fonte da citação."
-        ),
-        tags: list[CategoryQuote] | None = Field( # noqa: B008
-            default=None,
-            description="Categorias para filtrar citações."
-        ),
-        exclude_tags: list[CategoryQuote] | None = Field( # noqa: B008
-            default=None,
-            description="Categorias a excluir das citações."
-        ),
-        search: str | None = Field(
-            default=None,
-            description="Pesquisa textual para encontrar citações que contenham os termos informados."
-        ),
-        sort_by: list[QuoteOrderBy] | None = Field(  # noqa: B008
-            default=None,
-            description="Campo de ordenação para ordenar as citações."
-        ),
-        order: list[SortOrder] | None = Field(  # noqa: B008
-            default=None,
-            description="Direção da ordenação para ordenar as citações."
-        ),
-        page: int = Field(default=1, ge=1),
-        size: int = Field(default=10, ge=1, le=100),
+        author: Annotated[
+            str | None, Field(default=None, description="Autor da citação.")
+        ] = None,
+        source: Annotated[
+            str | None, Field(default=None, description="Fonte da citação.")
+        ] = None,
+        tags: Annotated[
+            list[CategoryQuote] | None,
+            Field(default=None, description="Categorias para filtrar citações."),
+        ] = None,
+        exclude_tags: Annotated[
+            list[CategoryQuote] | None,
+            Field(default=None, description="Categorias a excluir das citações."),
+        ] = None,
+        search: Annotated[
+            str | None,
+            Field(
+                default=None,
+                description="Pesquisa textual para encontrar citações que contenham os termos informados.",
+            ),
+        ] = None,
+        sort_by: Annotated[
+            list[QuoteOrderBy] | None,
+            Field(
+                default=None, description="Campo de ordenação para ordenar as citações."
+            ),
+        ] = None,
+        order: Annotated[
+            list[SortOrder] | None,
+            Field(
+                default=None,
+                description="Direção da ordenação para ordenar as citações.",
+            ),
+        ] = None,
+        page: Annotated[
+            int,
+            Field(default=1, ge=1, description="Número da página. Começa em 1."),
+        ] = 1,
+        size: Annotated[
+            int,
+            Field(
+                default=15,
+                ge=1,
+                le=15,
+                description="Quantidade de citações por página. Máximo de 15.",
+            ),
+        ] = 15,
         service: QuoteService = MCPDepends(get_quote_service),  # noqa: B008
     ) -> PaginatedResponse[MCPQuote]:
         """
         Retorna uma lista paginada de citações financeiras verificadas do FinFrases.
 
         Use esta tool para obter todas as citações financeiras verificadas, com suporte a filtros, ordenação e paginação.
-        
+
         Args:
-            verified (bool | None): Filtra citações verificadas (True) ou não verificadas (False). Se None, retorna todas as citações.
+
             author (str | None): Filtra citações pelo autor. Se None, não aplica filtro por autor.
             source (str | None): Filtra citações pela fonte. Se None, não aplica filtro por fonte.
             tags (list[CategoryQuote] | None): Filtra citações pelas categorias fornecidas
@@ -126,7 +139,7 @@ def register_quote_features(mcp:  FastMCP):
         """
 
         quote_filters = MCPQuoteFilters(
-            verified=verified,
+            verified=True,
             author=author,
             source=source,
             tags=tags,
@@ -158,21 +171,23 @@ def register_quote_features(mcp:  FastMCP):
             pages=pages,
         )
 
-
-
     @mcp.tool(name="get_random_quote", title="Get Random Quote")
     async def get_random_quote(
-        size: Annotated[ int, Field(
-            default=1,
-            ge=1,
-            le=10,
-            description="Número de citações aleatórias a serem retornadas.",
-    )] = 1,
+        size: Annotated[
+            int,
+            Field(
+                default=1,
+                ge=1,
+                le=10,
+                description="Número de citações aleatórias a serem retornadas.",
+            ),
+        ] = 1,
         service: QuoteService = MCPDepends(get_quote_service),  # noqa: B008
     ) -> list[MCPQuote]:
         """
-        Retorna uma frase financeira aleatória verificada do FinFrases.
-        
+        Obtém uma ou mais citações financeiras aleatórias entre as citações verificadas do FinFrases.
+        Utilize quando o usuário solicitar uma frase aleatória, uma inspiração financeira ou uma citação sem filtros específicos.
+
         Args:
             size (int): Número de citações aleatórias a serem retornadas (máximo de 10).
 
@@ -181,12 +196,18 @@ def register_quote_features(mcp:  FastMCP):
         """
         try:
             quotes = await service.get_random_quote(
-            size=size,
-        )
+                size=size,
+            )
 
         except QuoteNotFoundException as e:
             raise ToolError(f"Erro ao obter frase aleatória: {e.message}")
 
+        return _map_quotes_to_mcp(quotes)
+
+    async def _get_today_quote(
+        service: QuoteService,
+    ) -> list[MCPQuote]:
+        quotes = await service.get_today_quote()
         return _map_quotes_to_mcp(quotes)
 
     @mcp.tool(name="get_today_quote", title="Get Today Quote")
@@ -195,33 +216,33 @@ def register_quote_features(mcp:  FastMCP):
     ) -> list[MCPQuote]:
         """
         Retorna a frase financeira do dia selecionada pelo FinFrases.
-        
+
         Returns:
             list[MCPQuote]: Uma lista com a frase financeira verificada do dia.
         """
         try:
-            quotes = await service.get_today_quote()
-        
+            return await _get_today_quote(service=service)
+
         except QuoteNotFoundException as e:
             raise ToolError(f"Erro ao obter frase do dia: {e.message}")
 
-        return _map_quotes_to_mcp(quotes)
-
     @mcp.resource(uri="finfrases://quote/today", title="Quote of the Day")
-    async def get_today_quote_resource() -> list[MCPQuote]:
+    async def get_today_quote_resource(
+        service: QuoteService = MCPDepends(get_quote_service),  # noqa: B008
+    ) -> list[dict]:
         """
         Retorna a frase financeira do dia selecionada pelo FinFrases.
-        
+
         Returns:
-            list[MCPQuote]: Uma lista com a frase financeira verificada do dia.
+            list[dict]: Uma lista com a frase financeira verificada do dia.
         """
         try:
-            quote = await get_today_quote()
-            return quote
+            quote = await _get_today_quote(service=service)
+            return [q.model_dump(mode="json") for q in quote]
         except QuoteNotFoundException as e:
-            raise ResourceError(f"Erro ao obter frase do dia: {e.message}")
+            raise ResourceError(f"Erro ao obter frase do dia: {e}")
 
-    @mcp.resource(uri="finfrases://tags", title="List Ca'tegories")
+    @mcp.resource(uri="finfrases://tags", title="List Categories")
     def list_categories_resource() -> list[str]:
         """
         Lista todas as categorias (tags) válidas para filtrar frases no FinFrases.
@@ -235,7 +256,7 @@ def register_quote_features(mcp:  FastMCP):
     def list_quote_order_by_resource() -> list[str]:
         """
         Lista todas as opções de ordenação válidas para ordenar frases no FinFrases.
-        
+
         Returns:
             list[str]: Uma lista de opções de ordenação.
         """
@@ -244,25 +265,34 @@ def register_quote_features(mcp:  FastMCP):
     @mcp.resource(uri="finfrases://sort/order", title="List Sort Order")
     def list_sort_order_resource() -> list[str]:
         """
-        Lista todas as opções de ordenação válidas para ordenar frases no FinFrases.
-        
+        Lista as direções de ordenação válidas (crescente/decrescente) no FinFrases.
+
         Returns:
             list[str]: Uma lista de opções de ordenação.
         """
         return list_sort_order()
 
-    @mcp.prompt(name="reflect_on_daily_quote", title="Reflect on Daily Quote")
-    def reflect_on_daily_quote(focus: str = "investimentos de longo prazo") -> str:
+    @mcp.prompt(
+        name="reflect_on_daily_quote",
+        title="Reflect on Daily Quote",
+    )
+    def reflect_on_daily_quote(
+        focus: str = "investimentos de longo prazo",
+    ) -> str:
         """
-        Gera um prompt guiado para refletir sobre a frase do dia com foco em finanças pessoais.
-
-        Args:
-            focus (str): O foco da reflexão, por exemplo, "investimentos de longo prazo".
-
-        Returns:
-            str: Uma reflexão sobre a citação do dia com base no foco fornecido.
+        Cria uma orientação para reflexão sobre a frase financeira do dia.
         """
-        return (
-            "Use a tool get_today_quote do servidor FinFrases para obter a frase do dia. "
-            f"Em seguida, explique em 3 pontos práticos como aplicá-la no contexto de {focus}."
-        )
+
+        return f"""
+        Utilize o servidor FinFrases para obter a frase financeira do dia.
+
+        Com base na frase retornada:
+
+        1. Explique o significado da frase.
+        2. Relacione a mensagem ao contexto de {focus}.
+        3. Apresente três aplicações práticas.
+        4. Identifique possíveis limitações ou interpretações equivocadas.
+        5. Finalize com uma pergunta para reflexão pessoal.
+
+        Não invente citações, autores ou fontes.
+        """
