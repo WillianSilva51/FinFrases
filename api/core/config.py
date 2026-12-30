@@ -11,6 +11,7 @@ class Settings(BaseSettings):
     RABBITMQ_URI: str
     EMAIL_FROM: str = "FinFrases <onboarding@resend.dev>"
     RESEND_API_KEY: str
+    FASTAPI_PUBLIC_URL: str = "http://localhost:8000"
     model_config = SettingsConfigDict(
         env_file="api/.env", env_file_encoding="utf-8", extra="ignore"
     )
