@@ -1,15 +1,14 @@
-from dataclasses import dataclass
 from typing import Annotated
 
 from beanie import SortDirection
 from fastapi import Query
+from pydantic import BaseModel
 
 from api.core.enums import CategoryQuote, QuoteOrderBy, SortOrder
 
 
-@dataclass
-class QuoteFilters:
-    """Classe para encapsular os parâmetros de consulta para a busca de citações.
+class BaseQuoteFilters(BaseModel):
+    """Classe base para encapsular os parâmetros de consulta para a busca de citações.
 
     Attributes:
         verified (bool): Indica se apenas citações verificadas devem ser retornadas.
@@ -23,14 +22,8 @@ class QuoteFilters:
     verified: bool | None = None
     author: str | None = None
     source: str | None = None
-    tags: Annotated[
-        list[CategoryQuote] | None,
-        Query(description="Filtro por tags associadas à citação"),
-    ] = None
-    exclude_tags: Annotated[
-        list[CategoryQuote] | None,
-        Query(description="Filtro para excluir citações com determinadas tags"),
-    ] = None
+    tags: list[CategoryQuote] | None = None
+    exclude_tags: list[CategoryQuote] | None = None
     search: str | None = None
 
     def to_dict(self) -> dict:
@@ -59,19 +52,32 @@ class QuoteFilters:
             },
         }
 
+class QuoteFilters(BaseQuoteFilters):
+    """Classe para encapsular os parâmetros de consulta para a busca de citações.
 
-@dataclass
-class QuoteSort:
-    """Classe que representa a ordenação de citações."""
+    Attributes:
+        verified (bool): Indica se apenas citações verificadas devem ser retornadas.
+        author (str | None): Filtro pelo autor da citação.
+        source (str | None): Filtro pela fonte da citação.
+        tags (list[str] | None): Filtro por tags associadas à citação.
+        exclude_tags (list[str] | None): Filtro para excluir citações com determinadas tags.
+        search (str | None): Filtro de pesquisa textual para buscar citações que contenham a string fornecida.
+    """
+    tags: Annotated[
+        list[CategoryQuote] | None,
+        Query(description="Filtro por tags associadas à citação"),
+    ] = None
+    exclude_tags: Annotated[
+        list[CategoryQuote] | None,
+        Query(description="Filtro para excluir citações com determinadas tags"),
+    ] = None
 
-    sort_by: Annotated[
-        list[QuoteOrderBy] | None,
-        Query(description="O campo pelo qual a ordenação será feita"),
-    ] = None
-    order: Annotated[
-        list[SortOrder] | None,
-        Query(description="A ordem da ordenação"),
-    ] = None
+
+class BaseQuoteSort(BaseModel):
+    """Classe base que representa a ordenação de citações."""
+
+    sort_by: list[QuoteOrderBy] | None = None
+    order: list[SortOrder] | None = None
 
     def to_sort_list(self) -> list[tuple[str, SortDirection]] | None:
         """Converte a ordenação de citações para uma lista de tuplas.
@@ -94,3 +100,15 @@ class QuoteSort:
             )
             for field, direction in zip(self.sort_by, self.order)
         ]
+
+class QuoteSort(BaseQuoteSort):
+    """Classe que representa a ordenação de citações."""
+
+    sort_by: Annotated[
+        list[QuoteOrderBy] | None,
+        Query(description="O campo pelo qual a ordenação será feita"),
+    ] = None
+    order: Annotated[
+        list[SortOrder] | None,
+        Query(description="A ordem da ordenação"),
+    ] = None

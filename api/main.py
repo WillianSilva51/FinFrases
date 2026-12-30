@@ -8,7 +8,6 @@ from fastapi.middleware.cors import CORSMiddleware
 from scalar_fastapi import get_scalar_api_reference
 from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
-from slowapi.middleware import SlowAPIMiddleware
 
 from api.core.config import settings
 from api.core.database import close_db, init_db
@@ -29,6 +28,7 @@ from api.core.limiter import limiter
 from api.core.rabbitmq import close_rabbitmq, init_rabbitmq
 from api.dependencies.email_dependencies import create_daily_quote_email
 from api.dependencies.rabbitmq_dependencies import declare_rabbitmq_topology
+from api.mcp_server.server import register_quote_features
 from api.routers.main_router import main_router
 from api.scheduler.daily_email_scheduler import EmailScheduler
 
@@ -114,7 +114,6 @@ Totalmente em português (PT-BR).
 )
 
 app.state.limiter = limiter
-app.add_middleware(SlowAPIMiddleware)
 
 
 @app.get(f"{PREFIX}/docs", include_in_schema=False)
@@ -142,3 +141,73 @@ app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)  # ty
 app.add_exception_handler(Exception, global_exception_handler)
 
 app.include_router(main_router)
+
+mcp = app.mcp(
+    name="FinFrases MCP",
+    version=settings.VERSION,
+    description=(
+        "Servidor MCP do FinFrases para consulta e exploração "
+        "de citações financeiras verificadas. Disponibiliza "
+        "ferramentas para pesquisa, filtros, ordenação, paginação, "
+        "consulta de citações aleatórias e frase do dia, além de "
+        "resources com informações de referência e prompts "
+        "para reflexão financeira."
+    ),
+    instructions="""
+    Você está conectado ao servidor FinFrases MCP.
+
+    SOBRE O SERVIDOR:
+    O FinFrases disponibiliza citações financeiras verificadas,
+    organizadas por autores, fontes e categorias.
+
+    FERRAMENTAS DISPONÍVEIS:
+
+    1. get_all_quotes:
+       Utilize para pesquisar citações financeiras.
+       Permite filtrar por autor, fonte, categorias e texto,
+       além de ordenar e paginar os resultados.
+
+    2. get_random_quote:
+       Utilize quando o usuário solicitar uma citação aleatória,
+       inspiração financeira ou uma frase para reflexão.
+
+    3. get_today_quote:
+       Utilize quando o usuário solicitar a frase financeira do dia.
+
+    RESOURCES DISPONÍVEIS:
+
+    - finfrases://quote/today:
+      Consulta a frase financeira do dia.
+
+    - finfrases://tags:
+      Lista as categorias disponíveis para filtrar citações.
+
+    - finfrases://quote/order_by:
+      Lista os campos disponíveis para ordenação.
+
+    - finfrases://sort/order:
+      Lista as direções de ordenação disponíveis.
+
+    ORIENTAÇÕES:
+
+    - Consulte os resources quando precisar conhecer opções
+      válidas de filtros ou ordenação.
+    - Utilize get_all_quotes para pesquisas específicas.
+    - Respeite os valores aceitos pelos parâmetros das ferramentas.
+    - Respeite os limites de paginação.
+    - Não invente citações, autores, fontes ou categorias.
+    - Apresente os dados retornados pelo servidor sem alterar
+      o conteúdo original das citações.
+    - Diferencie os dados retornados pelo servidor de análises
+      e interpretações próprias.
+    - Não afirme que uma citação é verificada sem que ela
+      tenha sido retornada pelo servidor.
+    """,
+    website_url="https://github.com/WillianSilva51/FinFrases",
+    strict_input_validation=True,
+    dereference_schemas=True,
+    mask_error_details=True,
+    on_duplicate="error",
+)
+
+register_quote_features(mcp)

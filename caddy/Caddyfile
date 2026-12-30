@@ -1,6 +1,6 @@
 localhost {
 	@backend {
-		path /api/*
+		path /api/* /mcp /mcp/*
 	}
 
 	handle @backend {

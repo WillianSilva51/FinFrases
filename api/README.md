@@ -17,6 +17,14 @@ A **FinFrases API** fornece um banco de dados curado e de alta performance de ci
   - [Frases Aleatórias](#frases-aleatórias)
   - [Frase do Dia](#frase-do-dia-com-cache)
 - [📨 Newsletter da Frase Diária](#-newsletter-da-frase-diária)
+- [🛜 Servidor MCP](#-servidor-mcp)
+  - [Funcionalidades](#funcionalidades)
+    - [Tools](#tools)
+    - [Resources (URIs)](#resources-uris)
+    - [Prompts](#prompts)
+  - [Conexão com o Servidor MCP](#conexão-com-o-servidor-mcp)
+  - [Utilizando a CLI do FastMCP](#utilizando-a-cli-do-fastmcp)
+  - [Exemplo de utilização](#exemplo-de-utilização)
 - [🔐 Administração](#-administração)
   - [Como criar uma API Key](#como-criar-uma-api-key)
 
@@ -146,6 +154,79 @@ A newsletter da frase do dia permite que os usuários se inscrevam para receber 
 
 Com o sistema de mensageria RabbitMQ, o envio de e-mails é processado de forma assíncrona, garantindo que a API permaneça responsiva mesmo durante picos de envio.
 
+## 🛜 Servidor MCP
+
+O FinFrases disponibiliza integração com o Model Context Protocol (MCP) através do FastMCP, permitindo que modelos de linguagem e clientes compatíveis consultem citações financeiras verificadas, utilizem filtros e acessem informações de referência.
+
+### Funcionalidades
+
+O servidor MCP disponibiliza três tipos de funcionalidades:
+
+#### Tools
+
+| Tool | Descrição |
+| :--- | :--- |
+| `get_all_quotes` | Pesquisa citações com filtros por autor, fonte, categorias e texto, além de ordenação e paginação. |
+| `get_random_quote` | Retorna uma ou mais citações financeiras aleatórias. |
+| `get_today_quote` | Retorna a frase financeira do dia. |
+
+#### Resources (URIs)
+
+Os resources disponibilizam informações que podem ser consultadas pelos clientes MCP.
+
+| URI | Descrição |
+| :--- | :--- |
+| `finfrases://quote/today` | Consulta a frase financeira do dia. |
+| `finfrases://tags` | Lista as categorias disponíveis para filtrar citações. |
+| `finfrases://quote/order_by` | Lista os campos disponíveis para ordenação. |
+| `finfrases://sort/order` | Lista as direções de ordenação disponíveis. |
+
+#### Prompts
+
+| Prompt | Descrição |
+| :--- | :--- |
+| `reflect_on_daily_quote` | Cria uma reflexão guiada sobre a frase financeira do dia, considerando um contexto informado pelo usuário. |
+
+### Conexão com o Servidor MCP
+
+O servidor MCP utiliza o transporte HTTP e pode ser acessado pelo endpoint:
+
+``` text
+<https://api.finfrases.me/mcp>
+```
+
+Configure seu cliente MCP para utilizar esse endereço.
+
+### Utilizando a CLI do FastMCP
+
+Para consultar os resources através da CLI:
+
+```bash
+fastmcp list https://api.finfrases.me/mcp
+```
+
+Para ler um resource específico:
+
+```bash
+fastmcp read-resource https://api.finfrases.me/mcp finfrases://tags
+```
+
+Exemplo para consultar as direções de ordenação:
+
+``` bash
+fastmcp read-resource https://api.finfrases.me/mcp finfrases://sort/order
+```
+
+### Exemplo de utilização
+
+Uma sequência possível de utilização é:
+
+  1. Consultar finfrases://tags para descobrir as categorias disponíveis.
+  2. Consultar finfrases://quote/order_by para descobrir os campos de ordenação.
+  3. Consultar finfrases://sort/order para descobrir as direções de ordenação.
+  4. Utilizar get_all_quotes para pesquisar citações com os filtros desejados.
+  5. Utilizar get_random_quote ou get_today_quote para obter citações específicas.
+
 ## 🔐 Administração
 
 Para criar novas frases, é necessário enviar um `POST` para `/api/v1/quotes` contendo o payload validado pelo Pydantic.
@@ -175,4 +256,4 @@ openssl rand -hex 64
 > [!IMPORTANT]
 > A saída terá aproximadamente 128 caracteres, pois está codificada em Hexadecimal.
 
-3. Coloque a chave gerada no campo `API_KEY` do arquivo `.env` e reinicie os containers para aplicar a nova chave.
+1. Coloque a chave gerada no campo `API_KEY` do arquivo `.env` e reinicie os containers para aplicar a nova chave.

@@ -1,7 +1,7 @@
 info:
   name: Get Quote By ID
   type: http
-  seq: 6
+  seq: 5
 
 http:
   method: GET
@@ -18,3 +18,4 @@ settings:
   timeout: 0
   followRedirects: true
   maxRedirects: 5
+  forwardAuthorizationHeader: true

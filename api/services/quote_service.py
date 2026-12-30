@@ -10,7 +10,10 @@ from api.core.exceptions.custom_exceptions import (
 )
 from api.models.quote import Quote
 from api.repositories.quote_repository import QuoteRepository
-from api.schemas.quote_filters import QuoteFilters, QuoteSort
+from api.schemas.quote_filters import (
+    BaseQuoteFilters,
+    BaseQuoteSort,
+)
 from api.schemas.quote_schema import CreateQuoteRequest, UpdateQuoteRequest
 from api.utils.utils import expiration_midnight
 
@@ -58,8 +61,8 @@ class QuoteService:
 
     async def get_all(
         self,
-        quote_filters: QuoteFilters,
-        quote_sort: QuoteSort,
+        quote_filters: BaseQuoteFilters,
+        quote_sort: BaseQuoteSort,
         limit: int,
         skip: int,
     ) -> tuple[list[Quote], int, int]:
