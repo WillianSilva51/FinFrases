@@ -2,7 +2,7 @@ opencollection: 1.0.0
 
 info:
   name: fin-frases
-  version: 1.2.0
+  version: 1.3.0
 config:
   proxy:
     inherit: true
@@ -14,6 +14,15 @@ config:
         username: ""
         password: ""
       bypassProxy: ""
+
+docs:
+  content: |-
+    ```markdown
+    Uma plataforma aberta e gratuita de frases de mentalidade financeira, investimentos e educação, totalmente em português (PT-BR).
+
+    Este projeto foi criado para preencher a lacuna de ecossistemas brasileiros voltados ao nicho de finanças, oferecendo conteúdo curado de grandes nomes como Luiz Barsi, Warren Buffett, Nathalia Arcuri e outros.
+    ```
+  type: text/markdown
 bundled: false
 extensions:
   bruno:

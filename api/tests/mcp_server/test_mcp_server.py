@@ -100,6 +100,7 @@ async def test_get_all_quotes_forces_verified_and_strips_internal_fields(
     assert "_id" not in item
     assert "verified" not in item
     assert "created_at" not in item
+    assert "updated_at" not in item
 
 
 @pytest.mark.asyncio
